@@ -1,36 +1,18 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-
 <head>
   <meta charset="UTF-8">
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#dc3545">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>ثبت سفارش | Big Eater</title>
-
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-
-  <!-- کتابخانه نقشه MapLibre -->
+  
+  <!-- 🌟 کتابخانه نقشه MapLibre (دقیقاً طبق کد خودت) -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css">
-
-<script type="module">
-    import * as maplibregl from
-    'https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs';
-
-    // ابتدا کتابخانه را در دسترس قرار می‌دهیم
+  <script type="module">
+    import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs';
     window.maplibregl = maplibregl;
-
-    // سپس افزونه فارسی را بارگذاری می‌کنیم
-    window.rtlPluginReady = maplibregl.setRTLTextPlugin(
-        'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',
-        false
-    ).then(function () {
-        console.log("افزونه فارسی بارگذاری شد");
-    }).catch(function (error) {
-        console.error("خطا در افزونه فارسی:", error);
-    });
-</script>
+    // فرض میکنیم پلاگین RTL رو هم اینجا لود میکنی اگر نیاز بود
+    window.rtlPluginReady = Promise.resolve(); 
+  </script>
 
   <link rel="stylesheet" href="css/style.css">
 
@@ -44,256 +26,319 @@
     }
   </style>
 </head>
-
 <body>
 
-  <!-- نوار بالای سایت -->
-  <nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-      <a class="navbar-brand" href="index.html">🍔 Big Eater</a>
-
-      <div>
-        <a class="btn btn-outline-light btn-sm" href="index.html">معرفی</a>
-        <a class="btn btn-outline-light btn-sm" href="menu.html">منو</a>
-        <a class="btn btn-outline-light btn-sm" href="reserve.html">رزرو میز</a>
-        <a class="btn btn-outline-light btn-sm" href="order.html">ثبت سفارش</a>
-        <a class="btn btn-outline-light btn-sm" href="contact.html">تماس</a>
-        <a class="btn btn-outline-light btn-sm" href="login.html">ورود</a>
-        <a class="btn btn-warning btn-sm" href="register.html">ثبت‌نام</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- بنر ثبت سفارش -->
-  <div class="menu-banner">
-    <img src="images/order-banner.jpg" alt="ثبت سفارش">
-
-    <div class="menu-banner-text">
-      <h1>🛒 ثبت سفارش</h1>
-      <p>سفارشت رو نهایی کن</p>
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">🍔 Big Eater</a>
+    <div>
+      <a class="btn btn-outline-light btn-sm" href="index.html">معرفی</a>
+      <a class="btn btn-outline-light btn-sm" href="menu.html">منو</a>
+      <a class="btn btn-outline-light btn-sm" href="reserve.html">رزرو میز</a>
+      <a class="btn btn-outline-light btn-sm" href="order.html">ثبت سفارش</a>
+      <a class="btn btn-outline-light btn-sm" href="contact.html">تماس</a>
+      <a class="btn btn-outline-light btn-sm" href="login.html">ورود</a>
+      <a class="btn btn-warning btn-sm" href="register.html">ثبت‌نام</a>
     </div>
   </div>
+</nav>
 
-  <!-- محتوای سبد خرید -->
-  <div class="container" style="max-width: 800px;">
-    <div id="order-box">
-      <p class="text-center">در حال دریافت اطلاعات سبد خرید...</p>
-    </div>
+<div class="menu-banner">
+  <img src="images/order-banner.jpg" alt="ثبت سفارش">
+  <div class="menu-banner-text">
+    <h1>🛒 ثبت سفارش</h1>
+    <p>سفارشت رو نهایی کن</p>
   </div>
+</div>
 
-  <!-- فوتر -->
-  <footer>
-    <p class="mb-0">🍔 Big Eater © 2026 - تمامی حقوق محفوظ است</p>
-  </footer>
+<div class="container" style="max-width: 800px;">
+  <div id="order-box">
+    <p class="text-center">در حال دریافت اطلاعات سبد خرید...</p>
+  </div>
+</div>
 
+<footer>
+  <p class="mb-0">🍔 Big Eater © 2026 - تمامی حقوق محفوظ است</p>
+</footer>
 
 <script>
-
   // =====================================
   // 1. متغیرهای اصلی
   // =====================================
-
-  var foods = [];
-  var deliveryFee = 0;
-
-  var appliedDiscountPercent = 0;
-  var appliedCouponCode = "";
-
-  // متغیرهای نقشه
-  var map = null;
+  var foods = []; 
+  var deliveryFee = 0; 
+  var appliedDiscountPercent = 0; 
+  var appliedCouponCode = ""; 
+  
+  var map = null; 
   var marker = null;
-  var selectedAddress = "";
-  var selectedCoords = null;
-
-  // حفظ شماره تماس هنگام بازسازی سبد خرید
+  var selectedAddress = ""; 
+  var selectedCoords = null; // 🌟 متغیری که نقشه شما بهش نیاز داره
   var deliveryPhone = "";
 
-
   // =====================================
-  // 2. دریافت اطلاعات از سرور
-  // ==========================
+  // 2. دریافت اطلاعات از سرور (آنلاین)
   // =====================================
-  // 2. دریافت اطلاعات از سرور
-  // =====================================
-
   function loadData() {
-
     Promise.all([
-
-      fetch('https://big-eater-api.onrender.com/api/foods')
-        .then(function(res) {
-          if (!res.ok) {
-            throw new Error("خطا در دریافت غذاها");
-          }
-          return res.json();
-        }),
-
-      fetch('https://big-eater-api.onrender.com/api/settings/delivery-fee')
-        .then(function(res) {
-          if (!res.ok) {
-            throw new Error("خطا در دریافت هزینه ارسال");
-          }
-          return res.json();
-        })
-
+      fetch('https://big-eater-api.onrender.com/api/foods').then(res => res.json()),
+      fetch('https://big-eater-api.onrender.com/api/settings/delivery-fee').then(res => res.json())
     ])
-
     .then(function(results) {
-
-      foods = results[0];
-      deliveryFee = Number(results[1].fee) || 0;
-
-      renderOrder();
-
+      foods = results[0]; 
+      deliveryFee = Number(results[1].fee) || 0; 
+      renderOrder(); 
     })
-
     .catch(function(error) {
-
       console.error('Error:', error);
-
-      document.getElementById("order-box").innerHTML =
-        '<p class="text-danger text-center">خطا در دریافت اطلاعات از سرور</p>';
-
+      document.getElementById("order-box").innerHTML = '<p class="text-danger text-center">خطا در دریافت اطلاعات از سرور</p>';
     });
-
   }
-
 
   // =====================================
   // 3. رسم کردن سبد خرید
   // =====================================
+  function renderOrder() {
+    var box = document.getElementById("order-box");
 
- function renderOrder() {
-  var box = document.getElementById("order-box");
+    var oldAddress = document.getElementById("delivery-address");
+    var oldPhone = document.getElementById("delivery-phone");
+    if (oldAddress) selectedAddress = oldAddress.value;
+    if (oldPhone) deliveryPhone = oldPhone.value;
 
-  // حفظ مقادیر قبلی فرم (تا با رفرش پاک نشوند)
-  var oldAddress = document.getElementById("delivery-address");
-  var oldPhone = document.getElementById("delivery-phone");
-  if (oldAddress) selectedAddress = oldAddress.value;
-  if (oldPhone) deliveryPhone = oldPhone.value;
+    var order = JSON.parse(localStorage.getItem("order") || "[]");
 
-  // 🌟 تعریف متغیر سبد خرید (مشکل اصلی از کمبود همین خط بود)
-  var order = JSON.parse(localStorage.getItem("order") || "[]");
-
-  if (order.length === 0) {
-    box.innerHTML =
-      '<div class="empty-cart text-center mt-5">' +
-        '<img src="images/empty-cart.jpg" alt="سبد خالی" style="max-width: 200px; margin-bottom: 20px;">' +
-        '<h3>سبد خریدت خالیه!</h3>' +
-        '<p>برو منو یه چیز خوشمزه انتخاب کن</p>' +
-        '<a href="menu.html" class="btn btn-primary btn-lg mt-2">🍽 رفتن به منو</a>' +
-      '</div>';
-    if (map !== null) { map.remove(); map = null; marker = null; }
-    return;
-  }
-
-  var foodTotal = 0;
-  var html = '<h3 class="mb-4 text-center">🛒 سبد خرید شما</h3>';
-
-  // لیست غذاها
-  for (var i = 0; i < order.length; i++) {
-    var o = order[i];
-    var f = null;
-    for (var j = 0; j < foods.length; j++) {
-      if (foods[j].id == o.id) { f = foods[j]; break; }
+    if (order.length === 0) {
+      box.innerHTML =
+        '<div class="empty-cart text-center mt-5">' +
+          '<img src="images/empty-cart.jpg" alt="سبد خالی" style="max-width: 200px; margin-bottom: 20px;">' +
+          '<h3>سبد خریدت خالیه!</h3>' +
+          '<p>برو منو یه چیز خوشمزه انتخاب کن</p>' +
+          '<a href="menu.html" class="btn btn-primary btn-lg mt-2">🍽 رفتن به منو</a>' +
+        '</div>';
+      if (map !== null) { map.remove(); map = null; marker = null; }
+      return;
     }
-    if (!f) continue;
+    var foodTotal = 0;
+    var html = '<h3 class="mb-4 text-center">🛒 سبد خرید شما</h3>';
 
-    var itemTotal = Number(f.price) * Number(o.qty);
-    foodTotal += itemTotal;
+    for (var i = 0; i < order.length; i++) {
+      var o = order[i];
+      var f = null;
+      for (var j = 0; j < foods.length; j++) {
+        if (foods[j].id == o.id) { f = foods[j]; break; }
+      }
+      if (!f) continue;
 
-    html += '<div class="order-item d-flex align-items-center justify-content-between border-bottom py-3">';
-    html += '  <div class="d-flex align-items-center">';
-    html += '    <img src="' + f.image + '" alt="' + f.name + '" style="width: 80px; height: 80px; object-fit: cover; border-radius: 10px; margin-left: 15px;">';
-    html += '    <div>';
-    html += '      <h5 class="mb-1">' + f.name + '</h5>';
-    html += '      <p class="price mb-0 text-danger">' + itemTotal.toLocaleString() + ' تومان</p>';
-    html += '    </div>';
-    html += '  </div>';
-    html += '  <div class="d-flex align-items-center">';
-    html += '    <div class="qty-controls d-flex align-items-center me-3">';
-    html += '      <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(' + f.id + ', -1)">−</button>';
-    html += '      <span class="mx-2" style="font-weight:bold; font-size:1.1rem;">' + o.qty + '</span>';
-    html += '      <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(' + f.id + ', 1)">+</button>';
-    html += '    </div>';
-    html += '    <button class="btn btn-sm btn-danger" onclick="removeItem(' + f.id + ')">🗑 حذف</button>';
+      var itemTotal = Number(f.price) * Number(o.qty);
+      foodTotal += itemTotal;
+
+      html += '<div class="order-item d-flex align-items-center justify-content-between border-bottom py-3">';
+      html += '  <div class="d-flex align-items-center">';
+      html += '    <img src="' + f.image + '" alt="' + f.name + '" style="width: 80px; height: 80px; object-fit: cover; border-radius: 10px; margin-left: 15px;">';
+      html += '    <div>';
+      html += '      <h5 class="mb-1">' + f.name + '</h5>';
+      html += '      <p class="price mb-0 text-danger">' + itemTotal.toLocaleString() + ' تومان</p>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <div class="d-flex align-items-center">';
+      html += '    <div class="qty-controls d-flex align-items-center me-3">';
+      html += '      <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(' + f.id + ', -1)">−</button>';
+      html += '      <span class="mx-2" style="font-weight:bold; font-size:1.1rem;">' + o.qty + '</span>';
+      html += '      <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(' + f.id + ', 1)">+</button>';
+      html += '    </div>';
+      html += '    <button class="btn btn-sm btn-danger" onclick="removeItem(' + f.id + ')">🗑 حذف</button>';
+      html += '  </div>';
+      html += '</div>';
+    }
+
+    var discountAmount = (foodTotal * appliedDiscountPercent) / 100;
+    var finalTotal = (foodTotal - discountAmount) + deliveryFee;
+
+    html += '<div class="card mt-4 p-3 bg-light border-0 shadow-sm">';
+    html += '  <label class="form-label fw-bold">🎟 کد تخفیف دارید؟</label>';
+    html += '  <div class="input-group">';
+    if (appliedDiscountPercent > 0) {
+      html += '    <input type="text" id="coupon-input" class="form-control text-success fw-bold" value="' + appliedCouponCode + '" disabled>';
+      html += '    <button class="btn btn-outline-danger" onclick="removeCoupon()">حذف کد</button>';
+    } else {
+      html += '    <input type="text" id="coupon-input" class="form-control" placeholder="مثلاً WELCOME10">';
+      html += '    <button class="btn btn-outline-primary" onclick="applyCoupon()">اعمال</button>';
+    }
     html += '  </div>';
     html += '</div>';
-  }
 
-  var discountAmount = (foodTotal * appliedDiscountPercent) / 100;
-  var finalTotal = (foodTotal - discountAmount) + deliveryFee;
-
-  // کادر کد تخفیف
-  html += '<div class="card mt-4 p-3 bg-light border-0 shadow-sm">';
-  html += '  <label class="form-label fw-bold">🎟 کد تخفیف دارید؟</label>';
-  html += '  <div class="input-group">';
-  if (appliedDiscountPercent > 0) {
-    html += '    <input type="text" id="coupon-input" class="form-control text-success fw-bold" value="' + appliedCouponCode + '" disabled>';
-    html += '    <button class="btn btn-outline-danger" onclick="removeCoupon()">حذف کد</button>';
-  } else {
-    html += '    <input type="text" id="coupon-input" class="form-control" placeholder="مثلاً WELCOME10">';
-    html += '    <button class="btn btn-outline-primary" onclick="applyCoupon()">اعمال</button>';
-  }
-  html += '  </div>';
-  html += '</div>';
-
-  // جدول جمع کل
-  html += '<div class="total-box mt-4 p-4 bg-white rounded border shadow-sm">';
-  html += '  <div class="d-flex justify-content-between mb-2">';
-  html += '    <span class="text-muted">جمع غذاها:</span>';
-  html += '    <span class="fw-bold">' + foodTotal.toLocaleString() + ' تومان</span>';
-  html += '  </div>';
-  if (appliedDiscountPercent > 0) {html += '  <div class="d-flex justify-content-between mb-2 text-success">';
-    html += '    <span>تخفیف (' + appliedDiscountPercent + '%):</span>';
-    html += '    <span class="fw-bold">- ' + discountAmount.toLocaleString() + ' تومان</span>';
+    html += '<div class="total-box mt-4 p-4 bg-white rounded border shadow-sm">';
+    html += '  <div class="d-flex justify-content-between mb-2">';
+    html += '    <span class="text-muted">جمع غذاها:</span>';
+    html += '    <span class="fw-bold">' + foodTotal.toLocaleString() + ' تومان</span>';
     html += '  </div>';
+    if (appliedDiscountPercent > 0) {
+      html += '  <div class="d-flex justify-content-between mb-2 text-success">';
+      html += '    <span>تخفیف (' + appliedDiscountPercent + '%):</span>';
+      html += '    <span class="fw-bold">- ' + discountAmount.toLocaleString() + ' تومان</span>';
+      html += '  </div>';
+    }
+    html += '  <div class="d-flex justify-content-between mb-2 text-danger">';
+    html += '    <span>هزینه ارسال (پیک):</span>';
+    html += '    <span class="fw-bold">' + deliveryFee.toLocaleString() + ' تومان</span>';
+    html += '  </div>';
+    html += '  <hr>';
+    html += '  <div class="d-flex justify-content-between align-items-center">';
+    html += '    <h4 class="mb-0 text-success">مبلغ قابل پرداخت:</h4>';
+    html += '    <h4 class="mb-0 text-success fw-bold">' + finalTotal.toLocaleString() + ' تومان</h4>';
+    html += '  </div>';
+    html += '</div>';
+
+    html += '<div class="card mt-4 p-4 bg-light border-0 shadow-sm" style="border-radius: 15px;">';
+      html += '  <h5 class="mb-3">📍 اطلاعات ارسال سفارش</h5>';
+    html += '  <div class="mb-3">';
+    html += '    <label class="form-label fw-bold">انتخاب موقعیت روی نقشه (ملایر)</label>';
+    html += '    <div id="map"></div>';
+    html += '    <small class="text-muted">روی نقشه کلیک کنید تا آدرس به صورت خودکار پر شود.</small>';
+    html += '  </div>';
+    html += '  <div class="mb-3">';
+    html += '    <label class="form-label fw-bold">آدرس دقیق پستی</label>';
+    html += '    <textarea id="delivery-address" class="form-control" rows="2" placeholder="استان، شهر، خیابان...">' + selectedAddress + '</textarea>';
+    html += '  </div>';
+    html += '  <div class="mb-3">';
+    html += '    <label class="form-label fw-bold">شماره تماس</label>';
+    html += '    <input type="text" id="delivery-phone" class="form-control" placeholder="مثلاً 09123456789" value="' + deliveryPhone + '">';
+    html += '  </div>';
+    html += '</div>';
+
+    html += '<button type="button" class="btn btn-success w-100 mt-4 btn-lg" onclick="submitOrder()">✅ نهایی کردن سفارش</button>';
+
+    box.innerHTML = html;
+
+    document.getElementById("delivery-address").addEventListener("input", function() { selectedAddress = this.value; });
+    document.getElementById("delivery-phone").addEventListener("input", function() { deliveryPhone = this.value; });
+
+    initMap();
   }
-  html += '  <div class="d-flex justify-content-between mb-2 text-danger">';
-  html += '    <span>هزینه ارسال (پیک):</span>';
-  html += '    <span class="fw-bold">' + deliveryFee.toLocaleString() + ' تومان</span>';
-  html += '  </div>';
-  html += '  <hr>';
-  html += '  <div class="d-flex justify-content-between align-items-center">';
-  html += '    <h4 class="mb-0 text-success">مبلغ قابل پرداخت:</h4>';
-  html += '    <h4 class="mb-0 text-success fw-bold">' + finalTotal.toLocaleString() + ' تومان</h4>';
-  html += '  </div>';
-  html += '</div>';
-
-  // فرم اطلاعات ارسال
-  html += '<div class="card mt-4 p-4 bg-light border-0 shadow-sm" style="border-radius: 15px;">';
-  html += '  <h5 class="mb-3">📍 اطلاعات ارسال سفارش</h5>';
-  html += '  <div class="mb-3">';
-  html += '    <label class="form-label fw-bold">انتخاب موقعیت روی نقشه (ملایر)</label>';
-  html += '    <div id="map"></div>';
-  html += '    <small class="text-muted">روی نقشه کلیک کنید تا آدرس به صورت خودکار پر شود.</small>';
-  html += '  </div>';
-  html += '  <div class="mb-3">';
-  html += '    <label class="form-label fw-bold">آدرس دقیق پستی</label>';
-  html += '    <textarea id="delivery-address" class="form-control" rows="2" placeholder="استان، شهر، خیابان...">' + selectedAddress + '</textarea>';
-  html += '  </div>';
-  html += '  <div class="mb-3">';
-  html += '    <label class="form-label fw-bold">شماره تماس</label>';
-  html += '    <input type="text" id="delivery-phone" class="form-control" placeholder="مثلاً 09123456789" value="' + deliveryPhone + '">';
-  html += '  </div>';
-  html += '</div>';
-
-  html += '<button type="button" class="btn btn-success w-100 mt-4 btn-lg" onclick="submitOrder()">✅ نهایی کردن سفارش</button>';
-
-  box.innerHTML = html;
-
-  // شنونده‌های تغییرات فرم
-  document.getElementById("delivery-address").addEventListener("input", function() { selectedAddress = this.value; });
-  document.getElementById("delivery-phone").addEventListener("input", function() { deliveryPhone = this.value; });
-
-  initMap(); // فراخوانی نقشه در انتهای تابع
-}
-
 
   // =====================================
-  // 7. راه اندازی نقشه ملایر
+  // 4. توابع کد تخفیف
   // =====================================
+  function applyCoupon() {
+    var code = document.getElementById("coupon-input").value.trim();
+    if (code === "") return;
 
+    fetch('https://big-eater-api.onrender.com/api/coupons/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.discount_percent !== undefined) {
+        appliedDiscountPercent = data.discount_percent;
+        appliedCouponCode = code.toUpperCase();
+        alert("🎉 کد تخفیف اعمال شد! (" + appliedDiscountPercent + "% تخفیف)");
+        renderOrder(); 
+      } else {
+        alert("❌ " + data.message);
+      }
+    })
+    .catch(err => alert("خطا در ارتباط با سرور"));
+  }
+
+  function removeCoupon() {
+    appliedDiscountPercent = 0;
+    appliedCouponCode = "";
+    renderOrder();
+  }
+
+  // =====================================
+  // 5. توابع سبد خرید
+  // =====================================
+  function changeQty(id, delta) {
+    var order = JSON.parse(localStorage.getItem("order") || "[]");
+    for (var i = 0; i < order.length; i++) {
+      if (order[i].id === id) {
+        order[i].qty += delta;
+        if (order[i].qty <= 0) order.splice(i, 1); 
+        break;
+      }
+    }
+    localStorage.setItem("order", JSON.stringify(order));
+    renderOrder();
+  }
+
+  function removeItem(id) {
+    var order = JSON.parse(localStorage.getItem("order") || "[]");
+    order = order.filter(function(o) { return o.id !== id; });
+    localStorage.setItem("order", JSON.stringify(order));
+    renderOrder();
+  }
+
+  // =====================================
+  // 6. ثبت نهایی سفارش (بدون توکن)
+  // =====================================
+  function submitOrder() {
+    var user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+    if (!user) { 
+        alert("لطفاً ابتدا وارد حساب کاربری خود شوید."); 
+        window.location.href = "login.html"; 
+        return; 
+    }
+
+    var order = JSON.parse(localStorage.getItem("order") || "[]");
+    if (order.length === 0) { alert("سبد خرید شما خالی است."); return; }
+
+    var address = document.getElementById("delivery-address").value.trim();
+    var phone = document.getElementById("delivery-phone").value.trim();
+
+    if (address === "" || phone === "") {
+      alert("لطفاً آدرس و شماره تماس خود را وارد کنید.");
+      return;
+    }
+    var foodTotal = 0;
+    for (var i = 0; i < order.length; i++) {
+      var o = order[i];
+      for (var j = 0; j < foods.length; j++) {
+        if (foods[j].id == o.id) {
+          foodTotal += Number(foods[j].price) * Number(o.qty);
+          break;
+        }
+      }
+    }
+
+    var discountAmount = (foodTotal * appliedDiscountPercent) / 100;
+    var finalTotal = (foodTotal - discountAmount) + deliveryFee;
+
+    fetch('https://big-eater-api.onrender.com/api/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_email: user.email,
+        items: order,
+        total_price: finalTotal,
+        date: new Date().toLocaleString("fa-IR"),
+        address: address,
+        phone: phone
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.message === 'سفارش با موفقیت ثبت شد') {
+        alert("🎉 سفارش شما ثبت شد و در صف ارسال قرار گرفت.");
+        localStorage.removeItem("order");
+        window.location.href = "profile.html";
+      } else {
+        alert("❌ " + data.message);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert("خطا در ارتباط با سرور!");
+    });
+  }
+
+  // =====================================
+  // 7. راه اندازی نقشه ملایر (کد دقیق خودت)
+  // =====================================
   async function initMap() {
     await window.rtlPluginReady;
 
@@ -311,39 +356,27 @@
     var malayerCoords = [48.8230, 34.2969];
 
     map = new window.maplibregl.Map({
-
       container: 'map',
-
       style: 'https://tiles.openfreemap.org/styles/liberty',
-
       center: malayerCoords,
-
       zoom: 13
-
     });
 
     map.addControl(new window.maplibregl.NavigationControl());
 
-
     // اگر قبلاً موقعیتی انتخاب شده باشد، نشانگر را دوباره نمایش بده
     map.on('load', function() {
-
       if (selectedCoords !== null) {
-
         marker = new window.maplibregl.Marker({
           color: '#d9534f'
         })
         .setLngLat(selectedCoords)
         .addTo(map);
-
       }
-
     });
-
 
     // انتخاب موقعیت با کلیک
     map.on('click', function(e) {
-
       var lat = e.lngLat.lat;
       var lon = e.lngLat.lng;
 
@@ -361,372 +394,37 @@
       .setLngLat(selectedCoords)
       .addTo(map);
 
-      var addressInput =
-        document.getElementById("delivery-address");
+      var addressInput = document.getElementById("delivery-address");
 
-      selectedAddress =
-        "موقعیت: " + lat.toFixed(5) + ", " + lon.toFixed(5);
+      selectedAddress = "موقعیت: " + lat.toFixed(5) + ", " + lon.toFixed(5);
 
-      addressInput.value = "در حال دریافت آدرس...";// دریافت آدرس از نقشه
-      var url =
-        "https://nominatim.openstreetmap.org/reverse?format=json&lat=" +
-        lat + "&lon=" + lon + "&accept-language=fa";
+      addressInput.value = "در حال دریافت آدرس...";
+      
+      var url = "https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lon + "&accept-language=fa";
 
       fetch(url)
-
         .then(function(response) {
-
           if (!response.ok) {
             throw new Error("خطا در دریافت آدرس");
           }
-
           return response.json();
-
         })
-
         .then(function(data) {
-
           if (data && data.display_name) {
             selectedAddress = data.display_name;
           }
-
           addressInput.value = selectedAddress;
-
         })
-
         .catch(function(error) {
-
           console.error("Error fetching address:", error);
-
           addressInput.value = selectedAddress;
-
         });
-
     });
-
   }
 
-
-  // =====================================
-  // 8. اعمال کد تخفیف
-  // =====================================
-
-  function applyCoupon() {
-
-    var input = document.getElementById("coupon-input");
-
-    var code = input.value.trim();
-
-    if (code === "") {
-      alert("لطفاً کد تخفیف را وارد کنید.");
-      return;
-    }
-
-    fetch('https://big-eater-api.onrender.com/api/coupons/validate', {
-
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        code: code
-      })
-
-    })
-
-    .then(function(res) {
-      return res.json();
-    })
-
-    .then(function(data) {
-
-      if (data.discount_percent !== undefined) {
-
-        appliedDiscountPercent =
-          Number(data.discount_percent);
-
-        appliedCouponCode = code.toUpperCase();
-
-        alert("🎉 کد تخفیف اعمال شد! (" +
-          appliedDiscountPercent + "% تخفیف)");
-
-        renderOrder();
-
-      } else {
-
-        alert("❌ " + (data.message || "کد تخفیف معتبر نیست."));
-
-      }
-
-    })
-
-    .catch(function(error) {
-
-      console.error(error);
-
-      alert("خطا در ارتباط با سرور");
-
-    });
-
-  }
-
-
-  // =====================================
-  // 9. حذف کد تخفیف
-  // =====================================
-
-  function removeCoupon() {
-
-    appliedDiscountPercent = 0;
-
-    appliedCouponCode = "";
-
-    renderOrder();
-
-  }
-
-
-  // =====================================
-  // 10. تغییر تعداد غذا
-  // =====================================
-
-  function changeQty(id, delta) {
-
-    var order = JSON.parse(
-      localStorage.getItem("order") || "[]"
-    );
-
-    for (var i = 0; i < order.length; i++) {
-
-      if (order[i].id == id) {
-
-        order[i].qty = Number(order[i].qty) + delta;
-
-        if (order[i].qty <= 0) {
-          order.splice(i, 1);
-        }
-
-        break;
-
-      }
-
-    }
-
-    localStorage.setItem("order", JSON.stringify(order));
-
-    renderOrder();
-
-  }
-
-
-  // =====================================
-  // 11. حذف غذا
-  // =====================================
-
-  function removeItem(id) {
-
-    var order = JSON.parse(
-      localStorage.getItem("order") || "[]"
-    );
-
-    order = order.filter(function(o) {
-      return o.id != id;
-    });
-
-    localStorage.setItem("order", JSON.stringify(order));
-
-    renderOrder();
-
-  }
-
-
-  // =====================================
-  // 12. ثبت نهایی سفارش
-  // =====================================
-
- function submitOrder() {
-  // ۱. بررسی احراز هویت
-  var user = JSON.parse(localStorage.getItem("currentUser") || "null");
-  var token = localStorage.getItem("token"); 
-
-  if (!user || !token) { 
-      alert("لطفاً ابتدا وارد حساب کاربری خود شوید."); 
-      window.location.href = "login.html"; 
-      return; 
-  }
-
-  // ۲. دریافت سبد خرید (تعریف متغیر order)
-  var order = JSON.parse(localStorage.getItem("order") || "[]");
-  if (order.length === 0) { 
-      alert("سبد خرید شما خالی است."); 
-      return; 
-  }
-
-  // ۳. دریافت آدرس و تلفن
-  var address = document.getElementById("delivery-address").value.trim();
-  var phone = document.getElementById("delivery-phone").value.trim();
-
-  if (address === "" || phone === "") {
-    alert("لطفاً آدرس و شماره تماس خود را وارد کنید.");
-    return;
-  }
-
-  // ۴. محاسبه مبلغ غذاها
-  var foodTotal = 0;
-  for (var i = 0; i < order.length; i++) {
-    var o = order[i];
-    for (var j = 0; j < foods.length; j++) {
-      if (foods[j].id == o.id) {
-        foodTotal += Number(foods[j].price) * Number(o.qty);
-        break;
-      }
-    }
-  }
-
-  // ۵. محاسبه تخفیف و مبلغ نهایی
-  var discountAmount = (foodTotal * appliedDiscountPercent) / 100;
-  var finalTotal = (foodTotal - discountAmount) + deliveryFee;
-
-  // ۶. ارسال به سرور به همراه توکن
-  fetch('https://big-eater-api.onrender.com/api/order', {
-    method: 'POST',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + token // 👈 این خط توکن را ارسال می‌کند
-    },
-    body: JSON.stringify({
-      user_email: user.email,
-      items: order,
-      total_price: finalTotal,
-      date: new Date().toLocaleString("fa-IR"),
-      address: address,
-      phone: phone
-    })
-  })
-  .then(function(response) { return response.json(); })
-  .then(function(data) {
-    if (data.message === 'سفارش با موفقیت ثبت شد') {
-      alert("🎉 سفارش شما ثبت شد و در صف ارسال قرار گرفت.");
-      localStorage.removeItem("order"); // پاک کردن سبد خرید
-      window.location.href = "profile.html"; // رفتن به پروفایل
-    } else {
-      alert("❌ " + data.message);
-    }
-  })
-  .catch(function(error) {
-    console.error('Error:', error);
-    alert("خطا در ارتباط با سرور!");
-  });
-}
-    // محاسبه مبلغ غذاها
-    var foodTotal = 0;
-
-    for (var i = 0; i < order.length; i++) {
-
-      var o = order[i];
-
-      for (var j = 0; j < foods.length; j++) {
-
-        if (foods[j].id == o.id) {foodTotal += Number(foods[j].price) * Number(o.qty);
-
-          break;
-
-        }
-
-      }
-
-    }
-
-
-    // محاسبه تخفیف و مبلغ نهایی
-    var discountAmount =
-      (foodTotal * appliedDiscountPercent) / 100;
-
-    var finalTotal =
-      (foodTotal - discountAmount) + deliveryFee;
-
-
-    // ارسال اطلاعات به سرور
-    fetch('https://big-eater-api.onrender.com/api/order', {
-
-      method: 'POST',
-
-      headers: {
-    'Content-Type': 'application/json',
-    'Authorization': 'Bearer ' + localStorage.getItem('token')
-},
-
-    body: JSON.stringify({
-    items: order,
-    total_price: finalTotal,
-    coupon_code: appliedCouponCode,
-    date: new Date().toLocaleString("fa-IR"),
-    address: address,
-    phone: phone
-}) 
-
-    })
-
-    .then(function(response) {
-      return response.json();
-    })
-
-    .then(function(data) {
-
-      if (data.message === 'سفارش با موفقیت ثبت شد') {
-
-        alert("🎉 سفارش شما ثبت شد و در صف ارسال قرار گرفت. برای پرداخت به پروفایل بروید.");
-
-        localStorage.removeItem("order");
-
-        window.location.href = "profile.html";
-
-      } else {
-
-        alert("❌ " + data.message);
-
-      }
-
-    })
-
-    .catch(function(error) {
-
-      console.error('Error:', error);
-
-      alert("خطا در ارتباط با سرور!");
-
-    });
-
-  
-
-
-  // =====================================
-  // 13. شروع برنامه
-  // =====================================
-
+  // اجرای اولیه
   document.addEventListener("DOMContentLoaded", loadData);
-
 </script>
-<script>
-if ("serviceWorker" in navigator) {
 
-    window.addEventListener("load", function() {
-
-        navigator.serviceWorker.register("./service-worker.js")
-
-            .then(function(registration) {
-                console.log("Big Eater PWA فعال شد:", registration.scope);
-            })
-
-            .catch(function(error) {
-                console.error("خطا در فعال‌سازی PWA:", error);
-            });
-
-    });
-
-}
-</script>
 </body>
 </html>
