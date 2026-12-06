@@ -5,13 +5,28 @@
   <title>ثبت سفارش | Big Eater</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
   
-  <!-- 🌟 کتابخانه نقشه MapLibre (دقیقاً طبق کد خودت) -->
+  <!-- 🌟 کتابخانه نقشه MapLibre -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.css">
+  
+  <!-- 🌟 افزونه RTL برای نمایش درست کلمات فارسی روی نقشه -->
+  <script>
+    // تنظیم آدرس افزونه RTL
+    window.maplibreglRtlPluginUrl = 'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.js';
+  </script>
+  
   <script type="module">
     import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.3.0/dist/maplibre-gl.mjs';
     window.maplibregl = maplibregl;
-    // فرض میکنیم پلاگین RTL رو هم اینجا لود میکنی اگر نیاز بود
-    window.rtlPluginReady = Promise.resolve(); 
+    
+    // لود کردن افزونه RTL و آماده سازی
+    window.rtlPluginReady = new Promise((resolve) => {
+        maplibregl.setRTLTextPlugin(window.maplibreglRtlPluginUrl, true).then(() => {
+            resolve();
+        }).catch((err) => {
+            console.warn("خطا در لود RTL پلاگین:", err);
+            resolve(); // حتی اگر خطا داد، ادامه بده
+        });
+    });
   </script>
 
   <link rel="stylesheet" href="css/style.css">
@@ -62,9 +77,6 @@
 </footer>
 
 <script>
-  // =====================================
-  // 1. متغیرهای اصلی
-  // =====================================
   var foods = []; 
   var deliveryFee = 0; 
   var appliedDiscountPercent = 0; 
@@ -73,12 +85,10 @@
   var map = null; 
   var marker = null;
   var selectedAddress = ""; 
-  var selectedCoords = null; // 🌟 متغیری که نقشه شما بهش نیاز داره
+  var selectedCoords = null; 
   var deliveryPhone = "";
 
-  // =====================================
-  // 2. دریافت اطلاعات از سرور (آنلاین)
-  // =====================================
+  // دریافت اطلاعات از سرور Render
   function loadData() {
     Promise.all([
       fetch('https://big-eater-api.onrender.com/api/foods').then(res => res.json()),
@@ -95,12 +105,8 @@
     });
   }
 
-  // =====================================
-  // 3. رسم کردن سبد خرید
-  // =====================================
   function renderOrder() {
     var box = document.getElementById("order-box");
-
     var oldAddress = document.getElementById("delivery-address");
     var oldPhone = document.getElementById("delivery-phone");
     if (oldAddress) selectedAddress = oldAddress.value;
@@ -110,8 +116,7 @@
 
     if (order.length === 0) {
       box.innerHTML =
-        '<div class="empty-cart text-center mt-5">' +
-          '<img src="images/empty-cart.jpg" alt="سبد خالی" style="max-width: 200px; margin-bottom: 20px;">' +
+        '<div class="empty-cart text-center mt-5">' +'<img src="images/empty-cart.jpg" alt="سبد خالی" style="max-width: 200px; margin-bottom: 20px;">' +
           '<h3>سبد خریدت خالیه!</h3>' +
           '<p>برو منو یه چیز خوشمزه انتخاب کن</p>' +
           '<a href="menu.html" class="btn btn-primary btn-lg mt-2">🍽 رفتن به منو</a>' +
@@ -119,6 +124,7 @@
       if (map !== null) { map.remove(); map = null; marker = null; }
       return;
     }
+
     var foodTotal = 0;
     var html = '<h3 class="mb-4 text-center">🛒 سبد خرید شما</h3>';
 
@@ -191,7 +197,7 @@
     html += '</div>';
 
     html += '<div class="card mt-4 p-4 bg-light border-0 shadow-sm" style="border-radius: 15px;">';
-      html += '  <h5 class="mb-3">📍 اطلاعات ارسال سفارش</h5>';
+    html += '  <h5 class="mb-3">📍 اطلاعات ارسال سفارش</h5>';
     html += '  <div class="mb-3">';
     html += '    <label class="form-label fw-bold">انتخاب موقعیت روی نقشه (ملایر)</label>';
     html += '    <div id="map"></div>';
@@ -217,13 +223,88 @@
     initMap();
   }
 
-  // =====================================
-  // 4. توابع کد تخفیف
-  // =====================================
+  // 🌟 بخش نقشه دقیقاً طبق کد خودت (با پشتیبانی از RTL)
+  async function initMap() {
+    await window.rtlPluginReady;
+
+    if (map !== null) {
+      map.remove();
+      map = null;
+      marker = null;
+    }
+
+    if (typeof window.maplibregl === "undefined") {
+      console.error("کتابخانه MapLibre بارگذاری نشده است.");
+      return;
+    }
+
+    var malayerCoords = [48.8230, 34.2969];
+
+    map = new window.maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: malayerCoords,
+      zoom: 13
+    });
+
+    map.addControl(new window.maplibregl.NavigationControl());
+
+    map.on('load', function() {
+      if (selectedCoords !== null) {
+        marker = new window.maplibregl.Marker({
+          color: '#d9534f'
+        })
+        .setLngLat(selectedCoords)
+        .addTo(map);
+      }
+    });
+
+    map.on('click', function(e) {
+      var lat = e.lngLat.lat;
+      var lon = e.lngLat.lng;
+
+      selectedCoords = [lon, lat];
+
+      if (marker !== null) {
+        marker.remove();
+      }
+
+      marker = new window.maplibregl.Marker({
+        color: '#d9534f'
+      })
+      .setLngLat(selectedCoords)
+      .addTo(map);
+
+      var addressInput = document.getElementById("delivery-address");
+      selectedAddress = "موقعیت: " + lat.toFixed(5) + ", " + lon.toFixed(5);
+      addressInput.value = "در حال دریافت آدرس...";
+
+      var url = "https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lon + "&accept-language=fa";
+
+      fetch(url)
+        .then(function(response) {
+          if (!response.ok) {
+            throw new Error("خطا در دریافت آدرس");
+          }
+          return response.json();
+        })
+        .then(function(data) {
+          if (data && data.display_name) {
+            selectedAddress = data.display_name;
+          }
+          addressInput.value = selectedAddress;
+        })
+        .catch(function(error) {
+          console.error("Error fetching address:", error);
+          addressInput.value = selectedAddress;
+        });
+    });
+  }
+
+  // توابع کد تخفیف
   function applyCoupon() {
     var code = document.getElementById("coupon-input").value.trim();
     if (code === "") return;
-
     fetch('https://big-eater-api.onrender.com/api/coupons/validate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -249,9 +330,7 @@
     renderOrder();
   }
 
-  // =====================================
-  // 5. توابع سبد خرید
-  // =====================================
+  // توابع سبد خرید
   function changeQty(id, delta) {
     var order = JSON.parse(localStorage.getItem("order") || "[]");
     for (var i = 0; i < order.length; i++) {
@@ -272,9 +351,7 @@
     renderOrder();
   }
 
-  // =====================================
-  // 6. ثبت نهایی سفارش (بدون توکن)
-  // =====================================
+  // ثبت نهایی سفارش
   function submitOrder() {
     var user = JSON.parse(localStorage.getItem("currentUser") || "null");
 
@@ -294,6 +371,7 @@
       alert("لطفاً آدرس و شماره تماس خود را وارد کنید.");
       return;
     }
+
     var foodTotal = 0;
     for (var i = 0; i < order.length; i++) {
       var o = order[i];
@@ -336,93 +414,6 @@
     });
   }
 
-  // =====================================
-  // 7. راه اندازی نقشه ملایر (کد دقیق خودت)
-  // =====================================
-  async function initMap() {
-    await window.rtlPluginReady;
-
-    if (map !== null) {
-      map.remove();
-      map = null;
-      marker = null;
-    }
-
-    if (typeof window.maplibregl === "undefined") {
-      console.error("کتابخانه MapLibre بارگذاری نشده است.");
-      return;
-    }
-
-    var malayerCoords = [48.8230, 34.2969];
-
-    map = new window.maplibregl.Map({
-      container: 'map',
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: malayerCoords,
-      zoom: 13
-    });
-
-    map.addControl(new window.maplibregl.NavigationControl());
-
-    // اگر قبلاً موقعیتی انتخاب شده باشد، نشانگر را دوباره نمایش بده
-    map.on('load', function() {
-      if (selectedCoords !== null) {
-        marker = new window.maplibregl.Marker({
-          color: '#d9534f'
-        })
-        .setLngLat(selectedCoords)
-        .addTo(map);
-      }
-    });
-
-    // انتخاب موقعیت با کلیک
-    map.on('click', function(e) {
-      var lat = e.lngLat.lat;
-      var lon = e.lngLat.lng;
-
-      selectedCoords = [lon, lat];
-
-      // حذف نشانگر قبلی
-      if (marker !== null) {
-        marker.remove();
-      }
-
-      // ایجاد نشانگر جدید
-      marker = new window.maplibregl.Marker({
-        color: '#d9534f'
-      })
-      .setLngLat(selectedCoords)
-      .addTo(map);
-
-      var addressInput = document.getElementById("delivery-address");
-
-      selectedAddress = "موقعیت: " + lat.toFixed(5) + ", " + lon.toFixed(5);
-
-      addressInput.value = "در حال دریافت آدرس...";
-      
-      var url = "https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lon + "&accept-language=fa";
-
-      fetch(url)
-        .then(function(response) {
-          if (!response.ok) {
-            throw new Error("خطا در دریافت آدرس");
-          }
-          return response.json();
-        })
-        .then(function(data) {
-          if (data && data.display_name) {
-            selectedAddress = data.display_name;
-          }
-          addressInput.value = selectedAddress;
-        })
-        .catch(function(error) {
-          console.error("Error fetching address:", error);
-          addressInput.value = selectedAddress;
-        });
-    });
-  }
-
-  // اجرای اولیه
   document.addEventListener("DOMContentLoaded", loadData);
 </script>
 
