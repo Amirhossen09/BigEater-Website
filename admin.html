@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>پنل مدیریت | Big Eater</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">🍔 Big Eater (ادمین)</a>
+    <div>
+      <a class="btn btn-outline-light btn-sm" href="index.html">صفحه اصلی</a>
+      <button class="btn btn-danger btn-sm" onclick="logout()">خروج</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4 mb-5">
+  <!-- تب‌های پنل ادمین -->
+  <ul class="nav nav-tabs justify-content-center mb-4" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-bold" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab" onclick="loadDashboard()">📊 داشبورد</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab" onclick="loadOrders()">📦 سفارش‌ها</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" onclick="loadUsers()">👥 کاربران</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab" onclick="loadComments()">💬 نظرات</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="foods-tab" data-bs-toggle="tab" data-bs-target="#foods" type="button" role="tab" onclick="loadFoods()">🍔 منو و قیمت‌ها</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="coupons-tab" data-bs-toggle="tab" data-bs-target="#coupons" type="button" role="tab" onclick="loadCoupons()">🎟️ کدهای تخفیف</button>
+    </li>
+    <!-- تب جدید ارسال پیام -->
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" type="button" role="tab" onclick="loadUsersForMessages()">📨 ارسال پیام</button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="adminTabsContent">
+    
+    <!-- ================== تب داشبورد ================== -->
+    <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+      <div class="row text-center">
+        <div class="col-md-3 mb-3">
+          <div class="card bg-primary text-white shadow-sm border-0 p-3">
+            <h6>کل سفارش‌ها</h6>
+            <h2 id="stat-total-orders">0</h2>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card bg-warning text-dark shadow-sm border-0 p-3">
+            <h6>در انتظار پرداخت</h6>
+            <h2 id="stat-pending-orders">0</h2>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card bg-success text-white shadow-sm border-0 p-3">
+            <h6>سفارش‌های موفق</h6>
+            <h2 id="stat-paid-orders">0</h2>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card bg-info text-white shadow-sm border-0 p-3">
+            <h6>کل درآمد (تومان)</h6>
+            <h2 id="stat-total-revenue">0</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-4 justify-content-center">
+        <div class="col-md-6">
+          <div class="card shadow-sm border-0 p-4 text-center bg-white">
+            <h5 class="mb-3">🚚 تنظیم هزینه ارسال (پیک)</h5><div class="input-group">
+              <input type="number" id="delivery-fee-input" class="form-control" placeholder="مبلغ به تومان">
+              <button class="btn btn-primary" onclick="updateDeliveryFee()">ذخیره هزینه</button>
+            </div>
+            <small class="text-muted mt-2">این مبلغ در زمان ثبت سفارش به فاکتور مشتری اضافه می‌شود.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== تب سفارش‌ها ================== -->
+    <div class="tab-pane fade" id="orders" role="tabpanel">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+              <thead class="table-dark">
+                <tr>
+                  <th>کد</th>
+                  <th>کاربر</th>
+                  <th>آدرس و تلفن</th>
+                  <th>تاریخ</th>
+                  <th>مبلغ</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body">
+                <tr><td colspan="7">در حال دریافت...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== تب کاربران ================== -->
+    <div class="tab-pane fade" id="users" role="tabpanel">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-dark">
+              <tr><th>شناسه</th><th>نام</th><th>ایمیل</th><th>نقش</th></tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr><td colspan="4">برای مشاهده کلیک کنید...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== تب نظرات ================== -->
+    <div class="tab-pane fade" id="comments" role="tabpanel">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-dark">
+              <tr><th>نام</th><th>متن نظر</th><th>تاریخ</th><th>عملیات</th></tr>
+            </thead>
+            <tbody id="comments-table-body">
+              <tr><td colspan="4">برای مشاهده کلیک کنید...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== تب غذاها ================== -->
+    <div class="tab-pane fade" id="foods" role="tabpanel">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>عکس</th><th>نام غذا</th><th>قیمت (تومان)</th><th>وضعیت موجودی</th><th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="foods-table-body">
+              <tr><td colspan="5">برای مشاهده کلیک کنید...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== تب کدهای تخفیف ================== -->
+    <div class="tab-pane fade" id="coupons" role="tabpanel">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <h5 class="mb-3">ساخت کد تخفیف جدید</h5>
+              <input type="text" id="new-coupon-code" class="form-control mb-2" placeholder="کد (مثلاً OFF20)">
+              <input type="number" id="new-coupon-percent" class="form-control mb-3" placeholder="درصد تخفیف (1 تا 100)" min="1" max="100">
+              <button class="btn btn-success w-100" onclick="createCoupon()">ساخت کد</button></div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <table class="table table-bordered text-center align-middle">
+                <thead class="table-dark">
+                  <tr><th>کد</th><th>درصد تخفیف</th><th>وضعیت</th><th>عملیات</th></tr>
+                </thead>
+                <tbody id="coupons-table-body">
+                  <tr><td colspan="4">برای مشاهده کلیک کنید...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== تب ارسال پیام ================== -->
+    <div class="tab-pane fade" id="messages" role="tabpanel">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h4 class="mb-4 text-center">📨 ارسال پیام به مشتری</h4>
+              
+              <div class="mb-3">
+                <label class="form-label fw-bold">نوع ارسال</label>
+                <select id="msg-type" class="form-select" onchange="toggleSubjectField()">
+                  <option value="email">ایمیل</option>
+                  <option value="sms">پیامک</option>
+                  <option value="both">هر دو (ایمیل و پیامک)</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">انتخاب سریع از کاربران (اختیاری)</label>
+                <select id="msg-user-select" class="form-select" onchange="fillUserTarget()">
+                  <option value="">--- انتخاب کاربر ---</option>
+                  <!-- لیست کاربران اینجا لود می‌شود -->
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">آدرس ایمیل یا شماره موبایل گیرنده</label>
+                <input type="text" id="msg-target" class="form-control" placeholder="مثلاً test@test.com یا 09123456789">
+              </div>
+
+              <div class="mb-3" id="subject-container">
+                <label class="form-label fw-bold">موضوع ایمیل (اختیاری)</label>
+                <input type="text" id="msg-subject" class="form-control" placeholder="موضوع پیام...">
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold">متن پیام</label>
+                <textarea id="msg-body" class="form-control" rows="4" placeholder="متن خود را بنویسید..."></textarea>
+              </div>
+
+              <button class="btn btn-success w-100 btn-lg" id="send-msg-btn" onclick="sendCustomMessage()">🚀 ارسال پیام</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // احراز هویت
+  var user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user || user.is_admin !== 1) {
+    alert("دسترسی غیرمجاز!");
+    window.location.href = "index.html";
+  }
+
+  function logout() {
+    localStorage.removeItem("currentUser");
+    window.location.href = "index.html";
+  }
+
+  // ================== 1. داشبورد ==================
+  function loadDashboard() {
+    fetch('https://big-eater-api.onrender.com/api/admin/orders')
+      .then(res => res.json())
+      .then(data => {
+        var totalOrders = data.length;
+        var pendingOrders = 0;
+        var paidOrders = 0;
+        var totalRevenue = 0;
+
+        data.forEach(o => {
+          var status = o.status || 'pending';
+          if (status === 'pending') {
+            pendingOrders++;
+          } else if (status === 'paid' || status === 'shipping' || status === 'delivered') {
+            paidOrders++;
+            totalRevenue += o.total_price;
+          }
+        });document.getElementById('stat-total-orders').innerText = totalOrders;
+        document.getElementById('stat-pending-orders').innerText = pendingOrders;
+        document.getElementById('stat-paid-orders').innerText = paidOrders;
+        document.getElementById('stat-total-revenue').innerText = totalRevenue.toLocaleString();
+      });
+
+    fetch('https://big-eater-api.onrender.com/api/settings/delivery-fee')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('delivery-fee-input').value = data.fee;
+      });
+  }
+
+  function updateDeliveryFee() {
+    var newFee = document.getElementById('delivery-fee-input').value;
+    if(!newFee || newFee < 0) { alert('مبلغ نامعتبر است'); return; }
+
+    fetch('https://big-eater-api.onrender.com/api/admin/settings/delivery-fee', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ fee: newFee })
+    }).then(res => res.json()).then(data => {
+      if(data.message === 'هزینه ارسال با موفقیت تغییر کرد') {
+        alert('🎉 هزینه ارسال با موفقیت آپدیت شد!');
+      }
+    });
+  }
+
+  // ================== 2. سفارش‌ها ==================
+  function loadOrders() {
+    fetch('https://big-eater-api.onrender.com/api/admin/orders')
+      .then(res => res.json())
+      .then(data => {
+        var tbody = document.getElementById("orders-table-body");
+        if (data.length === 0) { 
+            tbody.innerHTML = '<tr><td colspan="7">سفارشی ثبت نشده است</td></tr>'; 
+            return; 
+        }
+        
+        var html = "";
+        data.forEach(o => {
+          var currentStatus = o.status || 'pending';
+          
+          var statusMap = {
+            'pending': '<span class="badge bg-warning text-dark">در انتظار پرداخت</span>',
+            'paid': '<span class="badge bg-info text-dark">در حال آماده‌سازی</span>',
+            'shipping': '<span class="badge bg-primary">در حال ارسال</span>',
+            'delivered': '<span class="badge bg-success">تحویل شده</span>'
+          };
+          var statusBadge = statusMap[currentStatus] || statusMap['pending'];
+
+          var actionBtn = '<button class="btn btn-sm btn-danger me-1" onclick="deleteOrder(' + o.id + ')">حذف</button>';
+          
+          if (currentStatus === 'pending') {
+              actionBtn += '<button class="btn btn-sm btn-success" onclick="changeOrderStatus(' + o.id + ', \'paid\')">تایید پرداخت</button>';
+          }
+          if (currentStatus === 'paid') {
+              actionBtn += '<button class="btn btn-sm btn-primary" onclick="changeOrderStatus(' + o.id + ', \'shipping\')">ارسال با پیک</button>';
+          }
+          if (currentStatus === 'shipping') {
+              actionBtn += '<button class="btn btn-sm btn-dark" onclick="changeOrderStatus(' + o.id + ', \'delivered\')">تحویل شد</button>';
+          }
+
+          html += '<tr>';
+          html += '<td>' + o.id + '</td>';
+          html += '<td>' + o.user_email + '</td>';
+          html += '<td><span class="text-primary fw-bold">' + (o.phone || 'ثبت نشده') + '</span><br><small class="text-muted">' + (o.address || 'آدرسی ثبت نشده') + '</small></td>';
+          html += '<td>' + o.date + '</td>';
+          html += '<td>' + o.total_price.toLocaleString() + '</td>';
+          html += '<td>' + statusBadge + '</td>';
+          html += '<td>' + actionBtn + '</td>';
+          html += '</tr>';
+        });
+        tbody.innerHTML = html;
+      });
+  }
+  
+  function changeOrderStatus(id, status) {
+    fetch('https://big-eater-api.onrender.com/api/admin/orders/' + id, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status: status}) })
+      .then(() => { loadOrders(); loadDashboard(); });
+  }
+  
+  function deleteOrder(id) {
+    if(confirm('آیا از حذف این سفارش مطمئن هستید؟')) {
+        fetch('https://big-eater-api.onrender.com/api/admin/orders/' + id, { method: 'DELETE' }).then(() => { loadOrders(); loadDashboard(); });
+    }
+  }// ================== 3. کاربران ==================
+  function loadUsers() {
+    fetch('https://big-eater-api.onrender.com/api/admin/users')
+      .then(res => res.json())
+      .then(data => {
+        var tbody = document.getElementById("users-table-body");
+        var html = "";
+        data.forEach(u => {
+          var role = u.is_admin === 1 ? '<span class="badge bg-danger">مدیر</span>' : '<span class="badge bg-secondary">کاربر</span>';
+          html += '<tr><td>' + u.id + '</td><td>' + u.name + '</td><td>' + u.email + '</td><td>' + role + '</td></tr>';
+        });
+        tbody.innerHTML = html;
+      });
+  }
+
+  // ================== 4. نظرات ==================
+  function loadComments() {
+    fetch('https://big-eater-api.onrender.com/api/admin/comments')
+      .then(res => res.json())
+      .then(data => {
+        var tbody = document.getElementById("comments-table-body");
+        if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="4">نظری ثبت نشده است</td></tr>'; return; }
+        var html = "";
+        data.forEach(c => {
+          html += '<tr><td>' + c.user_name + '</td><td>' + c.comment_text + '</td><td>' + c.date + '</td>';
+          html += '<td><button class="btn btn-sm btn-danger" onclick="deleteComment(' + c.id + ')">حذف نظر</button></td></tr>';
+        });
+        tbody.innerHTML = html;
+      });
+  }
+  
+  function deleteComment(id) {
+    if(confirm('آیا از حذف این نظر مطمئن هستید؟')) fetch('https://big-eater-api.onrender.com/api/admin/comments/' + id, { method: 'DELETE' }).then(() => loadComments());
+  }
+
+  // ================== 5. غذاها ==================
+  function loadFoods() {
+    fetch('https://big-eater-api.onrender.com/api/admin/all-foods')
+      .then(res => res.json())
+      .then(data => {
+        var tbody = document.getElementById("foods-table-body");
+        var html = "";
+        data.forEach(f => {
+          var isAvailable = f.is_available === 1;
+          var statusBadge = isAvailable ? '<span class="badge bg-success">موجود</span>' : '<span class="badge bg-danger">ناموجود</span>';
+          var toggleBtn = isAvailable 
+            ? '<button class="btn btn-sm btn-outline-danger me-1" onclick="toggleFoodStatus(' + f.id + ', 0)">ناموجود کن</button>'
+            : '<button class="btn btn-sm btn-outline-success me-1" onclick="toggleFoodStatus(' + f.id + ', 1)">موجود کن</button>';
+
+          var imgStyle = isAvailable ? '' : 'opacity: 0.5;';
+
+          html += '<tr>';
+          html += '<td><img src="' + f.image + '" width="50" height="50" style="object-fit:cover; border-radius:5px; ' + imgStyle + '"></td>';
+          html += '<td>' + f.name + '</td>';
+          html += '<td><input type="number" id="price-input-' + f.id + '" class="form-control form-control-sm d-inline-block" style="width:100px;" value="' + f.price + '"></td>';
+          html += '<td>' + statusBadge + '</td>';
+          html += '<td>';
+          html += '<button class="btn btn-sm btn-primary me-1" onclick="updateFoodPrice(' + f.id + ')">ذخیره قیمت</button>';
+          html += toggleBtn;
+          html += '</td></tr>';
+        });
+        tbody.innerHTML = html;
+      });
+  }
+  
+  function updateFoodPrice(id) {
+    var newPrice = document.getElementById('price-input-' + id).value;
+    fetch('https://big-eater-api.onrender.com/api/admin/foods/' + id, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({price: newPrice})
+    }).then(res => res.json()).then(data => {
+      if(data.message === 'قیمت با موفقیت آپدیت شد') {
+        alert('قیمت ویرایش شد!');
+        loadFoods();
+      }
+    });
+  }
+
+  function toggleFoodStatus(id, newStatus) {
+    fetch('https://big-eater-api.onrender.com/api/admin/foods/' + id + '/toggle', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({is_available: newStatus})
+    }).then(res => res.json()).then(data => {
+      if(data.message === 'وضعیت غذا تغییر کرد') {
+        loadFoods();
+      }
+    });
+  }// ================== 6. کدهای تخفیف ==================
+  function loadCoupons() {
+    fetch('https://big-eater-api.onrender.com/api/admin/coupons')
+      .then(res => res.json())
+      .then(data => {
+        var tbody = document.getElementById("coupons-table-body");
+        if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="4">کد تخفیفی وجود ندارد</td></tr>'; return; }
+        var html = "";
+        data.forEach(c => {
+          var status = c.is_active === 1 ? '<span class="badge bg-success">فعال</span>' : '<span class="badge bg-danger">غیرفعال</span>';
+          html += '<tr>';
+          html += '<td class="fw-bold">' + c.code + '</td>';
+          html += '<td>' + c.discount_percent + '%</td>';
+          html += '<td>' + status + '</td>';
+          html += '<td><button class="btn btn-sm btn-danger" onclick="deleteCoupon(' + c.id + ')">حذف</button></td>';
+          html += '</tr>';
+        });
+        tbody.innerHTML = html;
+      });
+  }
+
+  function createCoupon() {
+    var code = document.getElementById('new-coupon-code').value;
+    var percent = document.getElementById('new-coupon-percent').value;
+    
+    if (!code || !percent) { alert('لطفاً کد و درصد را وارد کنید'); return; }
+
+    fetch('https://big-eater-api.onrender.com/api/admin/coupons', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ code: code, discount_percent: percent })
+    }).then(res => res.json()).then(data => {
+      if (data.message === 'کد تخفیف با موفقیت ساخته شد') {
+        alert('🎉 کد تخفیف ساخته شد!');
+        document.getElementById('new-coupon-code').value = '';
+        document.getElementById('new-coupon-percent').value = '';
+        loadCoupons();
+      } else {
+        alert('❌ ' + data.message);
+      }
+    });
+  }
+
+  function deleteCoupon(id) {
+    if (confirm('آیا از حذف این کد تخفیف مطمئن هستید؟')) {
+        fetch('https://big-eater-api.onrender.com/api/admin/coupons/' + id, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        })
+        .then(() => loadCoupons())
+        .catch(error => console.error('خطا در حذف کد تخفیف:', error));
+    }
+}
+
+  // ================== 7. ارسال پیام سفارشی ==================
+  function loadUsersForMessages() {
+    var select = document.getElementById('msg-user-select');
+    select.innerHTML = '<option value="">--- انتخاب کاربر ---</option>';
+    
+    fetch('https://big-eater-api.onrender.com/api/admin/users', {
+    headers: {
+        'Authorization': 'Bearer ' + localStorage.getItem('token')
+    }
+})
+      .then(res => res.json())
+      .then(data => {
+        data.forEach(u => {
+          var option = document.createElement('option');
+          option.value = u.email;
+          option.text = u.name + ' (' + u.email + ')';
+          select.appendChild(option);
+        });
+      });
+  }
+
+  function fillUserTarget() {
+    var email = document.getElementById('msg-user-select').value;
+    if (email) {
+      var type = document.getElementById('msg-type').value;
+      if (type === 'email' || type === 'both') {
+        document.getElementById('msg-target').value = email;
+      } else {
+        document.getElementById('msg-target').value = ""; 
+        alert("برای ارسال پیامک، لطفاً شماره موبایل کاربر را به صورت دستی وارد کنید.");
+      }
+    }
+  }
+
+  function toggleSubjectField() {
+    var type = document.getElementById('msg-type').value;
+    var subjectContainer = document.getElementById('subject-container');
+    if (type === 'sms') {
+      subjectContainer.style.display = 'none';
+    } else {
+      subjectContainer.style.display = 'block';
+    }
+  }
+
+  function sendCustomMessage() {
+    var target = document.getElementById('msg-target').value.trim();
+    var type = document.getElementById('msg-type').value;
+    var subject = document.getElementById('msg-subject').value.trim();
+    var message = document.getElementById('msg-body').value.trim();
+    var btn = document.getElementById('send-msg-btn');
+
+    if (!target || !message) {
+      alert('لطفاً گیرنده و متن پیام را وارد کنید.');
+      return;
+    }
+
+    btn.innerHTML = 'در حال ارسال...';
+    btn.disabled = true;fetch('https://big-eater-api.onrender.com/api/admin/send-custom-message', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, type: type, subject: subject, message: message })
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message);
+      document.getElementById('msg-body').value = ''; // خالی کردن متن
+    })
+    .catch(err => {
+      console.error(err);
+      alert('خطا در ارتباط با سرور');
+    })
+    .finally(() => {
+      btn.innerHTML = '🚀 ارسال پیام';
+      btn.disabled = false;
+    });
+  }
+
+  // اجرای اولیه
+  document.addEventListener("DOMContentLoaded", function() {
+    loadDashboard();
+  });
+</script>
+
+</body>
+</html>

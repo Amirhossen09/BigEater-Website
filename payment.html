@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#dc3545">
+  <title>درگاه پرداخت اینترنتی | شاپرک</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background-color: #f0f2f5; }
+    .gateway-card { max-width: 450px; width: 100%; border-radius: 15px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    .gateway-header { background: #fff; border-bottom: 1px solid #eee; border-radius: 15px 15px 0 0; padding: 20px; text-align: center; }
+    .gateway-logo { max-width: 120px; }
+    .form-control { text-align: left; direction: ltr; letter-spacing: 2px; font-family: monospace; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+  <div class="card gateway-card">
+    
+    <!-- هدر درگاه (شبیه شاپرک) -->
+    <div class="gateway-header">
+      <h4 class="text-primary mb-1 fw-bold">درگاه پرداخت اینترنتی</h4>
+      <p class="text-muted small mb-0">شبکه پرداخت الکترونیک شاپرک</p>
+    </div>
+
+    <div class="card-body p-4">
+      
+      <div class="text-center mb-4">
+        <p class="text-muted mb-1">مبلغ قابل پرداخت:</p>
+        <h3 class="text-success fw-bold" id="display-amount">0 تومان</h3>
+        <p class="small text-muted mt-1">پذیرنده: رستوران Big Eater</p>
+      </div>
+
+      <!-- فرم پرداخت -->
+      <div class="mb-3">
+        <label class="form-label text-muted small">شماره کارت</label>
+        <input type="text" class="form-control" id="card-number" placeholder="XXXX - XXXX - XXXX - XXXX" maxlength="25" oninput="formatCardNumber(this)">
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-6">
+          <label class="form-label text-muted small">تاریخ انقضا</label>
+          <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+        </div>
+        <div class="col-6">
+          <label class="form-label text-muted small">CVV2</label>
+          <input type="password" class="form-control" placeholder="XXX" maxlength="4">
+        </div>
+      </div>
+
+      <button class="btn btn-success btn-lg w-100" id="pay-btn" onclick="confirmPayment()">پرداخت مبلغ</button>
+      <a href="profile.html" class="btn btn-outline-danger w-100 mt-2">انصراف و بازگشت</a>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const orderId = urlParams.get('id');
+  const amount = urlParams.get('amount');
+
+  if (amount) {
+    document.getElementById('display-amount').innerText = parseInt(amount).toLocaleString() + ' تومان';
+  }
+
+  // توابع فرمت‌دهی (شبیه‌سازی ظاهر واقعی)
+  function formatCardNumber(input) {
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 16) value = value.slice(0, 16);
+    let formatted = value.match(/.{1,4}/g);
+    input.value = formatted ? formatted.join(' - ') : '';
+  }
+
+  function formatExpiry(input) {
+    let value = input.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+      input.value = value.slice(0, 2) + '/' + value.slice(2, 4);
+    } else {
+      input.value = value;
+    }
+  }
+
+  function confirmPayment() {
+    var card = document.getElementById('card-number').value;
+    
+    if(card.length < 19) {
+      alert("لطفاً شماره کارت معتبر وارد کنید.");
+      return;
+    }
+
+    var btn = document.getElementById('pay-btn');
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال اتصال به بانک...';
+    btn.disabled = true;
+
+    // درخواست به بک‌اند برای تغییر وضعیت
+    setTimeout(() => { // تاخیر مصنوعی برای شبیه‌سازی حس واقعی پرداخت
+      fetch('https://big-eater-api.onrender.com/api/pay/' + orderId, { method: 'PUT' }).then(res => res.json())
+      .then(data => {
+        if (data.message === 'پرداخت با موفقیت انجام شد') {
+          alert("🎉 تراکنش با موفقیت انجام شد.\nکد پیگیری: " + Math.floor(Math.random() * 9000000 + 1000000));
+          window.location.href = "profile.html";
+        } else {
+          alert("❌ خطا در انجام تراکنش");
+          btn.innerHTML = 'پرداخت مبلغ';
+          btn.disabled = false;
+        }
+      })
+      .catch(err => {
+        alert("خطا در ارتباط با سرور");
+        btn.innerHTML = 'پرداخت مبلغ';
+        btn.disabled = false;
+      });
+    }, 1500); // ۱.۵ ثانیه تاخیر
+  }
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", function() {
+
+        navigator.serviceWorker.register("./service-worker.js")
+
+            .then(function(registration) {
+                console.log("Big Eater PWA فعال شد:", registration.scope);
+            })
+
+            .catch(function(error) {
+                console.error("خطا در فعال‌سازی PWA:", error);
+            });
+
+    });
+
+}
+</script>
+</body>
+</html>

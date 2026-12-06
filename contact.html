@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#dc3545">
+  <title>تماس با ما | Big Eater</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">🍔 Big Eater</a>
+    <div>
+      <a class="btn btn-outline-light btn-sm" href="index.html">معرفی</a>
+      <a class="btn btn-outline-light btn-sm" href="menu.html">منو</a>
+      <a class="btn btn-outline-light btn-sm" href="reserve.html">رزرو میز</a>
+      <a class="btn btn-outline-light btn-sm" href="order.html">ثبت سفارش</a>
+      <a class="btn btn-outline-light btn-sm" href="contact.html">تماس</a>
+      <a class="btn btn-outline-light btn-sm" href="login.html">ورود</a>
+      <a class="btn btn-warning btn-sm" href="register.html">ثبت‌نام</a>
+    </div>
+  </div>
+</nav>
+
+<!-- بنر بالای صفحه -->
+<div class="menu-banner">
+  <img src="images/contact-banner.jpg" alt="تماس با ما">
+  <div class="menu-banner-text">
+    <h1>📞 تماس با Big Eater</h1>
+    <p>ما همیشه در خدمت شماییم</p>
+  </div>
+</div>
+
+<div class="container mt-5">
+  <div class="row">
+
+    <!-- ستون اطلاعات تماس -->
+    <div class="col-md-6 mb-4">
+      <h3 class="mb-4">راه‌های ارتباطی</h3>
+
+      <div class="contact-info-box">
+        <div class="contact-icon">📍</div>
+        <div class="contact-text">
+          <h5>آدرس</h5>
+          <p>تهران، میدان ولیعصر، خیابان کریم‌خان، پلاک ۱۲۳</p>
+        </div>
+      </div>
+
+      <div class="contact-info-box">
+        <div class="contact-icon">📞</div>
+        <div class="contact-text">
+          <h5>تلفن</h5>
+          <p>021-12345678</p>
+        </div>
+      </div>
+
+      <div class="contact-info-box">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-text">
+          <h5>ایمیل</h5>
+          <p>info@bigeater.com</p>
+        </div>
+      </div>
+
+      <div class="contact-info-box">
+        <div class="contact-icon">🕐</div>
+        <div class="contact-text">
+          <h5>ساعت کاری</h5>
+          <p>هر روز از ۱۲ ظهر تا ۱۲ شب</p>
+        </div>
+      </div>
+
+      <!-- نقشه -->
+      <h4 class="mt-4 mb-3">📍 موقعیت روی نقشه</h4>
+      <div class="map-container">
+        <img src="images/map.jpg" alt="نقشه موقعیت رستوران">
+      </div>
+
+    </div>
+
+    <!-- ستون فرم تماس -->
+    <div class="col-md-6 mb-4">
+      <h3 class="mb-4">پیام بفرست</h3>
+
+      <div class="contact-form-card">
+        <label>نام شما</label>
+        <input id="cname" class="form-control mb-3" placeholder="نام خود را وارد کنید">
+
+        <label>ایمیل</label>
+        <input id="cemail" class="form-control mb-3" placeholder="ایمیل خود را وارد کنید">
+
+        <label>موضوع</label>
+        <input id="csubject" class="form-control mb-3" placeholder="موضوع پیام">
+
+        <label>پیام شما</label>
+        <textarea id="cmsg" class="form-control mb-3" rows="5" placeholder="متن پیام..."></textarea>
+
+        <button type="button" class="btn btn-primary w-100 btn-lg" onclick="sendMsg()">✉️ ارسال پیام</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p class="mb-0">🍔 Big Eater © 2026 - تمامی حقوق محفوظ است</p>
+</footer>
+<script>
+  function sendMsg() {
+    var name = document.getElementById("cname").value;
+    var email = document.getElementById("cemail").value;
+    var subject = document.getElementById("csubject").value;
+    var msg = document.getElementById("cmsg").value;
+
+    if (name == "") {
+      alert("Please enter your name");
+      return;
+    }
+    if (email == "") {
+      alert("Please enter your email");
+      return;
+    }
+    if (msg == "") {
+      alert("Please enter your message");
+      return;
+    }
+
+    var msgs = JSON.parse(localStorage.getItem("messages") || "[]");
+
+    var newMsg = {};
+    newMsg.name = name;
+    newMsg.email = email;
+    newMsg.subject = subject;
+    newMsg.msg = msg;
+    newMsg.date = new Date().toLocaleString("fa-IR");
+
+    msgs.push(newMsg);
+    localStorage.setItem("messages", JSON.stringify(msgs));
+
+    alert("Message sent successfully");
+    document.getElementById("cname").value = "";
+    document.getElementById("cemail").value = "";
+    document.getElementById("csubject").value = "";
+    document.getElementById("cmsg").value = "";
+  }
+</script>
+// کدهای فعلی contact.html
+</script>
+
+<!-- ثبت Service Worker -->
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(function(registration) {
+                console.log("Big Eater PWA فعال شد:", registration.scope);
+            })
+            .catch(function(error) {
+                console.error("خطا در فعال‌سازی PWA:", error);
+            });
+    });
+}
+</script>
+</body>
+</html>
