@@ -1,0 +1,711 @@
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+
+body {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  background-color: #fdf6ee;
+}
+
+/* ============ نوار بالای سایت ============ */
+.navbar {
+  background: linear-gradient(90deg, #8b0000 0%, #c0392b 100%) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  padding: 12px 0 !important;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ffd700 !important;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.navbar .btn-outline-light {
+  border-radius: 25px;
+  margin: 0 3px;
+  transition: all 0.3s;
+}
+
+.navbar .btn-outline-light:hover {
+  background: #ffd700;
+  color: #8b0000 !important;
+  border-color: #ffd700;
+  transform: translateY(-2px);
+}
+
+.navbar .btn-warning {
+  border-radius: 25px;
+  background: #ffd700;
+  border: none;
+  color: #8b0000;
+  font-weight: bold;
+}
+
+.navbar .btn-warning:hover {
+  background: #ffed4e;
+  transform: translateY(-2px);
+}
+
+/* ============ بنر بزرگ ============ */
+.banner {
+  position: relative;
+  height: 500px;
+  overflow: hidden;
+}
+
+.banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(139,0,0,0.75) 100%);
+}
+
+.banner-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+  z-index: 2;
+  width: 90%;
+}
+
+.banner-text h1 {
+  font-size: 3rem;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+  margin-bottom: 15px;
+}
+
+.banner-text p {
+  font-size: 1.3rem;
+  margin-bottom: 25px;
+  color: #fff;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.banner-text .btn {
+  margin: 5px;
+}
+
+/* ============ کارت‌های ویژگی ============ */
+.feature-box {
+  text-align: center;
+  padding: 0 0 25px 0;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+  height: 100%;
+  overflow: hidden;
+}
+
+.feature-box:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 35px rgba(139, 0, 0, 0.2);
+}
+
+.feature-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  margin-bottom: 20px;
+  transition: transform 0.4s;
+}
+
+.feature-box:hover .feature-img {
+  transform: scale(1.08);
+}
+
+.feature-box h4 {
+  color: #8b0000;
+  font-weight: bold;
+  margin-bottom: 10px;
+  padding: 0 15px;
+}
+
+.feature-box p {
+  color: #666;
+  padding: 0 20px;
+  font-size: 0.95rem;
+}
+
+/* ============ بخش دعوت به رزرو ============ */
+.cta-section {
+  background: linear-gradient(135deg, #c0392b 0%, #8b0000 100%);
+  color: white;
+  padding: 60px 20px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(139, 0, 0, 0.3);
+}
+
+.cta-section h2 {
+  color: #ffd700;
+  font-size: 2.2rem;
+  margin-bottom: 15px;
+}
+
+.cta-section .lead {
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+/* ============ دکمه‌ها ============ */
+.btn-primary {
+  background: linear-gradient(90deg, #c0392b, #8b0000);
+  border: none;
+  border-radius: 25px;
+  padding: 10px 25px;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, #8b0000, #c0392b);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(139, 0, 0, 0.4);
+}
+
+.btn-success {
+  background: linear-gradient(90deg, #27ae60, #16a085);
+  border: none;
+  border-radius: 25px;
+  transition: all 0.3s;
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(39, 174, 96, 0.3);
+}
+
+/* ============ تیترها ============ */
+h1, h2, h3 {
+  color: #8b0000;
+  font-weight: bold;
+}
+
+/* ============ کارت‌ها ============ */
+.card {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(139, 0, 0, 0.2);
+}
+
+.card-img-top {
+  transition: transform 0.4s;
+}
+
+.card:hover .card-img-top {
+  transform: scale(1.05);
+}
+/* ============ فرم‌ها ============ */
+.form-control {
+  border-radius: 12px;
+  border: 2px solid #eee;
+  padding: 12px 15px;
+  transition: all 0.3s;
+}
+
+.form-control:focus {
+  border-color: #c0392b;
+  box-shadow: 0 0 0 0.2rem rgba(192, 57, 43, 0.15);
+}
+
+label {
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+/* ============ فوتر ============ */
+footer {
+  background: linear-gradient(90deg, #8b0000, #c0392b);
+  color: #ffd700;
+  text-align: center;
+  padding: 25px 0;
+  margin-top: 60px;
+  font-weight: bold;
+}
+
+/* ============ موبایل ============ */
+@media (max-width: 768px) {
+  .banner {
+    height: 350px;
+  }
+  .banner-text h1 {
+    font-size: 1.8rem;
+  }
+  .banner-text p {
+    font-size: 1rem;
+  }
+}
+/* ============ بنر صفحه منو ============ */
+.menu-banner {
+  position: relative;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 0 0 20px 20px;
+  margin-bottom: 30px;
+}
+
+.menu-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-banner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(139,0,0,0.85) 100%);
+}
+
+.menu-banner-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+  z-index: 2;
+  width: 90%;
+}
+
+.menu-banner-text h1 {
+  font-size: 3rem;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+  margin-bottom: 10px;
+}
+
+.menu-banner-text p {
+  font-size: 1.2rem;
+  color: #fff;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+  .menu-banner {
+    height: 250px;
+  }
+  .menu-banner-text h1 {
+    font-size: 1.8rem;
+  }
+  .menu-banner-text p {
+    font-size: 1rem;
+  }
+}
+/* ============ صفحه ثبت سفارش ============ */
+.order-item {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 15px;
+  padding: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+}
+
+.order-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(139, 0, 0, 0.15);
+}
+
+.order-item img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-left: 15px;
+}
+
+.order-item-info {
+  flex: 1;
+}
+
+.order-item-info h5 {
+  margin: 0 0 5px 0;
+  color: #8b0000;
+  font-size: 1.1rem;
+}
+
+.order-item-info .price {
+  color: #c0392b;
+  font-weight: bold;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f0f0f0;
+  color: #8b0000;
+  font-weight: bold;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.qty-btn:hover {
+  background: #8b0000;
+  color: white;
+}
+
+.remove-btn {
+  background: #c0392b;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-right: 10px;
+  transition: all 0.2s;
+}
+
+.remove-btn:hover {
+  background: #8b0000;
+  transform: scale(1.1);
+}
+
+.total-box {
+  background: linear-gradient(135deg, #c0392b, #8b0000);
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.total-box h3 {
+  color: #ffd700 !important;
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.empty-cart {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-cart img {
+  max-width: 300px;
+  width: 100%;
+  margin-bottom: 20px;
+  border-radius: 15px;
+}
+
+.empty-cart h3 {
+  color: #8b0000;
+  margin-bottom: 20px;
+} 
+/* ============ صفحه تماس با ما ============ */
+.contact-info-box {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  transition: all 0.3s;
+  border-right: 5px solid #c0392b;
+}
+
+.contact-info-box:hover {
+  transform: translateX(-5px);
+  box-shadow: 0 10px 25px rgba(139, 0, 0, 0.15);
+}
+
+.contact-icon {
+  font-size: 2rem;
+  margin-left: 20px;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c0392b, #8b0000);
+  border-radius: 50%;
+  color: white;
+  box-shadow: 0 4px 12px rgba(139, 0, 0, 0.3);
+}
+
+.contact-text h5 {
+  margin: 0 0 5px 0;
+  color: #8b0000;
+  font-weight: bold;
+}
+
+.contact-text p {
+  margin: 0;
+  color: #666;
+}
+
+.map-container {
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  margin-top: 20px;
+}
+
+.map-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.contact-form-card {
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+/* ============ صفحه ورود ============ */
+.login-page {
+  min-height: 100vh;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.65)), url('../images/login-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 15px;
+}
+
+.login-card {
+  background: white;
+  border-radius: 20px;
+  padding: 40px 35px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  max-width: 420px;
+  width: 100%;
+  border-top: 6px solid #c0392b;
+  animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-card h2 {
+  text-align: center;
+  color: #8b0000;
+  margin-bottom: 10px;
+  font-size: 1.8rem;
+}
+
+.login-card .welcome-text {
+  text-align: center;
+  color: #777;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+.login-card .logo-box {
+  text-align: center;
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.login-card .form-control {
+  margin-bottom: 15px;
+  padding: 14px 18px;
+  border-radius: 12px;
+}
+
+.login-card .btn-primary {
+  padding: 14px;
+  font-size: 1.1rem;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+.login-card .register-link {
+  text-align: center;
+  margin-top: 20px;
+  color: #555;
+}
+
+.login-card .register-link a {
+  color: #c0392b;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.login-card .register-link a:hover {
+  text-decoration: underline;
+}
+/* ============ صفحه ثبت‌نام ============ */
+.register-page {
+  min-height: 100vh;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.7)), url('../images/register-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 15px;
+}
+
+.register-page .login-card {
+  border-top-color: #ffd700;
+}
+
+.register-page .login-card h2 {
+  color: #8b0000;
+}
+/* ============ صفحه پروفایل ============ */
+.profile-cover {
+  position: relative;
+  height: 250px;
+  overflow: hidden;
+  border-radius: 0 0 20px 20px;
+}
+
+.profile-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(139,0,0,0.7) 100%);
+}
+
+.profile-info-card {
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  margin-top: -80px;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  text-align: center;
+}
+
+.profile-avatar {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 5px solid white;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  margin-top: -90px;
+  background: white;
+  object-fit: cover;
+}
+
+.profile-info-card h2 {
+  color: #8b0000;
+  margin-top: 15px;
+  font-size: 1.8rem;
+}
+
+.profile-info-card .email-text {
+  color: #777;
+  margin-bottom: 20px;
+}
+
+.profile-section {
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  margin-top: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.profile-section h3 {
+  color: #8b0000;
+  margin-bottom: 20px;
+  border-bottom: 3px solid #ffd700;
+  padding-bottom: 10px;
+  display: inline-block;
+}
+
+.reserve-item, .order-item-card {
+  background: #fdf6ee;
+  border-right: 4px solid #c0392b;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 12px;
+  transition: all 0.3s;
+}
+
+.reserve-item:hover, .order-item-card:hover {
+  background: #fff5e6;
+  transform: translateX(-5px);
+  box-shadow: 0 4px 12px rgba(139, 0, 0, 0.1);
+}
+
+.reserve-item p, .order-item-card p {
+  margin: 0;
+  color: #555;
+}
+
+.reserve-item strong, .order-item-card strong {
+  color: #8b0000;
+}
+
+.empty-msg {
+  text-align: center;
+  color: #999;
+  padding: 20px;
+  font-style: italic;
+}
+
+.logout-btn {
+  background: linear-gradient(90deg, #c0392b, #8b0000);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 30px;
+  font-weight: bold;
+  margin-top: 20px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(139, 0, 0, 0.3);
+}
