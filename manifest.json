@@ -1,6 +1,6 @@
 {
-  "id": "/",
-  "name": "Big Eater",
+  "id": "/index.html",
+"name": "Big Eater",
   "short_name": "Big Eater",
   "description": "سفارش آنلاین غذا از رستوران Big Eater",
   "start_url": "/",
