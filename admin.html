@@ -559,39 +559,31 @@
     }
   }
 
-  function sendCustomMessage() {
-    var target = document.getElementById('msg-target').value.trim();
-    var type = document.getElementById('msg-type').value;
-    var subject = document.getElementById('msg-subject').value.trim();
-    var message = document.getElementById('msg-body').value.trim();
-    var btn = document.getElementById('send-msg-btn');
-
-    if (!target || !message) {
-      alert('لطفاً گیرنده و متن پیام را وارد کنید.');
-      return;
-    }
-
-    btn.innerHTML = 'در حال ارسال...';
-    btn.disabled = true;fetch('https://big-eater-api.onrender.com/api/admin/send-custom-message', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ target: target, type: type, subject: subject, message: message })
-    })
-    .then(res => res.json())
-    .then(data => {
-      alert(data.message);
-      document.getElementById('msg-body').value = ''; // خالی کردن متن
-    })
-    .catch(err => {
-      console.error(err);
-      alert('خطا در ارتباط با سرور');
-    })
-    .finally(() => {
-      btn.innerHTML = '🚀 ارسال پیام';
-      btn.disabled = false;
-    });
-  }
-
+ function sendCustomMessage() {
+  // ... (کدهای قبلی برای گرفتن مقادیر) ...
+  
+  fetch('https://big-eater-api.onrender.com/api/admin/send-custom-message', {
+    // ... تنظیمات fetch ...
+  })
+  .then(res => {
+      if (!res.ok) {
+          throw new Error('سرور پاسخ مناسبی نداد');
+      }
+      return res.json();
+  })
+  .then(data => {
+    alert(data.message);
+    document.getElementById('msg-body').value = ''; 
+  })
+  .catch(err => {
+    console.error(err);
+    alert('خطا در ارسال پیام. لطفا بعدا تلاش کنید.');
+  })
+  .finally(() => {
+    btn.innerHTML = '🚀 ارسال پیام';
+    btn.disabled = false;
+  });
+}
   // اجرای اولیه
   document.addEventListener("DOMContentLoaded", function() {
     loadDashboard();
