@@ -282,14 +282,14 @@
         document.getElementById('stat-total-revenue').innerText = totalRevenue.toLocaleString();
       });
 
-   fetch('https://big-eater-api.onrender.com/api/settings/delivery-fee', { cache: "no-store" })
+    fetch('https://big-eater-api.onrender.com/api/settings/delivery-fee', { cache: "no-store" })
   .then(res => res.json())
   .then(data => {
     document.getElementById('delivery-fee-input').value = data.fee;
   });
   }
 
- function updateDeliveryFee() {
+  function updateDeliveryFee() {
   var newFee = document.getElementById('delivery-fee-input').value;
   if(!newFee || newFee < 0) { alert('مبلغ نامعتبر است'); return; }
 

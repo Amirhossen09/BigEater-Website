@@ -117,24 +117,6 @@
     }, 1500); // ۱.۵ ثانیه تاخیر
   }
 </script>
-<script>
-if ("serviceWorker" in navigator) {
 
-    window.addEventListener("load", function() {
-
-        navigator.serviceWorker.register("./service-worker.js")
-
-            .then(function(registration) {
-                console.log("Big Eater PWA فعال شد:", registration.scope);
-            })
-
-            .catch(function(error) {
-                console.error("خطا در فعال‌سازی PWA:", error);
-            });
-
-    });
-
-}
-</script>
 </body>
 </html>
