@@ -1,6 +1,6 @@
 {
   "id": "/index.html",
-"name": "Big Eater",
+  "name": "Big Eater",
   "short_name": "Big Eater",
   "description": "سفارش آنلاین غذا از رستوران Big Eater",
   "start_url": "/",
@@ -21,6 +21,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/desktop.png",
+      "sizes": "1920x1027",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/screenshots/mobile.png",
+      "sizes": "587x850",
+      "type": "image/png"
     }
   ]
 }
